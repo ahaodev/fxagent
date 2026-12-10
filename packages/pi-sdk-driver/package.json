@@ -24,12 +24,12 @@
     "test": "tsc -p tsconfig.json && node --test \"test/**/*.test.mts\""
   },
   "dependencies": {
-    "@earendil-works/pi-coding-agent": "^1.8.0",
+    "@earendil-works/pi-coding-agent": "^1.9.0",
     "@fxagent/catalogs": "workspace:*",
     "@fxagent/extension-ui": "workspace:*",
     "@fxagent/session-driver": "workspace:*"
   },
   "devDependencies": {
-    "@earendil-works/pi-ai": "^1.8.0"
+    "@earendil-works/pi-ai": "^1.9.0"
   }
 }
