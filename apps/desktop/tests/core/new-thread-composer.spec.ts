@@ -122,7 +122,7 @@ test("new thread hides the onboarding notice after picking a thread model", asyn
 
     await modelBadge.click();
     const dropdown = window.locator(".new-thread__hint .model-selector__dropdown").first();
-    await expect(dropdown).toContainText("GPT-5");
+    await expect(dropdown).toContainText("GPT-5.4");
     await expect(dropdown).toContainText("GPT-4o");
     const modelFilter = dropdown.locator(".model-selector__filter-input");
     await expect(modelFilter).toBeFocused();
@@ -131,7 +131,7 @@ test("new thread hides the onboarding notice after picking a thread model", asyn
     await expect(modelBadge).toHaveText("Pick a model");
     await modelFilter.fill("4o");
     await expect(dropdown).toContainText("GPT-4o");
-    await expect(dropdown).not.toContainText("GPT-5");
+    await expect(dropdown).not.toContainText("GPT-5.4");
     await dropdown.getByRole("button", { name: /GPT-4o/ }).click();
 
     await expect(modelBadge).toHaveText("openai:gpt-4o");
@@ -257,7 +257,7 @@ test("refreshing after a provider becomes available auto-enables that provider's
 
     await modelBadge.click();
     const dropdown = window.locator(".new-thread__hint .model-selector__dropdown").first();
-    await expect(dropdown).toContainText("GPT-5");
+    await expect(dropdown).toContainText("GPT-5.4");
     await expect(dropdown).toContainText("GPT-4o");
   } finally {
     await harness.close();
@@ -272,7 +272,7 @@ test("settings do not show stale enabled-model pills when no providers are conne
   await seedAgentDir(agentDir, {
     withOpenAiAuth: false,
     withDefaultModel: false,
-    enabledModels: ["openai/gpt-5", "openai/gpt-4o"],
+    enabledModels: ["openai/gpt-5.4", "openai/gpt-4o"],
   });
   const harness = await launchDesktop(userDataDir, {
     agentDir,
@@ -299,7 +299,7 @@ test("settings do not show stale enabled-model pills when no providers are conne
       has: window.locator(".settings-section__title", { hasText: "Enabled models" }),
     });
     await expect(enabledModelsSection).toContainText("No connected models available yet.");
-    await expect(enabledModelsSection).not.toContainText("openai/gpt-5");
+    await expect(enabledModelsSection).not.toContainText("openai/gpt-5.4");
     await expect(enabledModelsSection).not.toContainText("openai/gpt-4o");
     await expect(enabledModelsSection.locator(".settings-section__title")).toContainText("0 of 0");
   } finally {

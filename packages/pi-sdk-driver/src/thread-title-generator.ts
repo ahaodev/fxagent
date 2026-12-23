@@ -52,52 +52,56 @@ export async function generateThreadTitle(
     modelsPath: join(deps.agentDir, "models.json"),
     refreshOnCreate: false,
   });
-  await modelRuntime.refresh({ allowNetwork: false });
-
-  const createOptions: CreateAgentSessionOptions = {
-    cwd: workspace.path,
-    agentDir: deps.agentDir,
-    modelRuntime,
-    resourceLoader,
-    settingsManager,
-    sessionManager: SessionManager.inMemory(),
-    tools: [],
-  };
-  if (options.model) {
-    const selectedModel = modelRuntime.getModel(options.model.provider, options.model.modelId);
-    if (!selectedModel) {
-      return null;
-    }
-    createOptions.model = selectedModel;
-  }
-  if (options.thinkingLevel) {
-    createOptions.thinkingLevel = options.thinkingLevel as NonNullable<
-      CreateAgentSessionOptions["thinkingLevel"]
-    >;
-  }
-
-  const { session } = await createAgentSession(createOptions);
-  const handleAbort = () => {
-    void session.abort().catch(() => undefined);
-  };
-  options.signal?.addEventListener("abort", handleAbort, { once: true });
   try {
-    if (options.signal?.aborted) {
-      return null;
+    await modelRuntime.refresh({ allowNetwork: false });
+
+    const createOptions: CreateAgentSessionOptions = {
+      cwd: workspace.path,
+      agentDir: deps.agentDir,
+      modelRuntime,
+      resourceLoader,
+      settingsManager,
+      sessionManager: SessionManager.inMemory(),
+      tools: [],
+    };
+    if (options.model) {
+      const selectedModel = modelRuntime.getModel(options.model.provider, options.model.modelId);
+      if (!selectedModel) {
+        return null;
+      }
+      createOptions.model = selectedModel;
     }
-    if (!session.model) {
-      return null;
-    }
-    const auth = await session.modelRuntime.getAuth(session.model.provider);
-    if (!auth?.auth.apiKey) {
-      return null;
+    if (options.thinkingLevel) {
+      createOptions.thinkingLevel = options.thinkingLevel as NonNullable<
+        CreateAgentSessionOptions["thinkingLevel"]
+      >;
     }
 
-    await session.prompt(buildTitlePrompt(prompt), { source: "interactive" });
-    return normalizeThreadTitle(extractLastAssistantText(session));
+    const { session } = await createAgentSession(createOptions);
+    const handleAbort = () => {
+      void session.abort().catch(() => undefined);
+    };
+    options.signal?.addEventListener("abort", handleAbort, { once: true });
+    try {
+      if (options.signal?.aborted) {
+        return null;
+      }
+      if (!session.model) {
+        return null;
+      }
+      const auth = await session.modelRuntime.getAuth(session.model.provider);
+      if (!auth?.auth.apiKey) {
+        return null;
+      }
+
+      await session.prompt(buildTitlePrompt(prompt), { source: "interactive" });
+      return normalizeThreadTitle(extractLastAssistantText(session));
+    } finally {
+      options.signal?.removeEventListener("abort", handleAbort);
+      session.dispose();
+    }
   } finally {
-    options.signal?.removeEventListener("abort", handleAbort);
-    session.dispose();
+    await modelRuntime.dispose();
   }
 }
 

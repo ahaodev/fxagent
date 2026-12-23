@@ -31,9 +31,9 @@ test("launches a packaged app under a Finder-style PATH and opens the first fold
     `${JSON.stringify(
       {
         defaultProvider: "openai",
-        defaultModel: "gpt-5",
+        defaultModel: "gpt-5.4",
         defaultThinkingLevel: "medium",
-        enabledModels: ["openai/gpt-5"],
+        enabledModels: ["openai/gpt-5.4"],
         packages: ["npm:pi-read-mode"],
       },
       null,

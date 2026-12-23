@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtemp, mkdir, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { ModelRuntime } from "@earendil-works/pi-coding-agent";
 import { RuntimeSupervisor } from "../dist/runtime-supervisor.js";
 
 const EXTENSION_PROVIDER = "ext-test-provider";
@@ -316,4 +317,20 @@ await test("extension providers survive a runtime refresh", async () => {
     ),
     "extension-registered provider should still be listed after refreshRuntime",
   );
+});
+
+await test("replacing or removing a workspace runtime disposes the previous model runtime", async (t) => {
+  const { agentDir, workspacePath } = await createAgentDir();
+  const dispose = t.mock.method(ModelRuntime.prototype, "dispose");
+  const supervisor = createSupervisor(agentDir);
+  const workspace = { workspaceId: "workspace-1", path: workspacePath };
+
+  await supervisor.getRuntimeSnapshot(workspace);
+  assert.equal(dispose.mock.callCount(), 0, "a first runtime is not retired");
+
+  await supervisor.refreshRuntime(workspace);
+  assert.equal(dispose.mock.callCount(), 1, "a refresh retires the previous runtime");
+
+  await supervisor.removeWorkspace(workspace.workspaceId);
+  assert.equal(dispose.mock.callCount(), 2, "removing a workspace retires its runtime");
 });

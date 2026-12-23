@@ -593,16 +593,23 @@ export class RuntimeSupervisor implements RuntimeResourceDriver {
    * runtime, so a removed workspace has to give them up — otherwise its
    * extensions keep their providers alive for the rest of the process.
    */
-  removeWorkspace(workspaceId: WorkspaceRef["workspaceId"]): void {
+  async removeWorkspace(workspaceId: WorkspaceRef["workspaceId"]): Promise<void> {
+    const context = this.contexts.get(workspaceId);
+    if (!context) {
+      return;
+    }
     this.contexts.delete(workspaceId);
+    await context.modelRuntime.dispose();
   }
 
   private async reloadResources(context: RuntimeContext): Promise<void> {
     await context.resourceLoader.reload();
+    const previousRuntime = context.modelRuntime;
     const applied = await this.applyExtensionProviders(context.resourceLoader);
     context.extensionProviders = applied.accepted;
     context.nativeProviders = applied.acceptedNative;
     context.modelRuntime = applied.runtime;
+    await previousRuntime.dispose();
   }
 
   /**

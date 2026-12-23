@@ -21,7 +21,7 @@ test("settings lets the user save an API key for a built-in provider", async () 
   await seedAgentDir(agentDir, {
     withOpenAiAuth: false,
     withDefaultModel: false,
-    enabledModels: ["openai/gpt-5", "openai/gpt-4o"],
+    enabledModels: ["openai/gpt-5.4", "openai/gpt-4o"],
   });
 
   const harness = await launchDesktop(userDataDir, {
@@ -66,7 +66,7 @@ test("settings lets the user save an API key for a built-in provider", async () 
       has: window.locator(".settings-section__title", { hasText: "Enabled models" }),
     });
     await expect(
-      enabledModels.getByRole("switch", { name: "Enable openai/gpt-5", exact: true }),
+      enabledModels.getByRole("switch", { name: "Enable openai/gpt-5.4", exact: true }),
     ).toBeChecked();
     await expect(
       enabledModels.getByRole("switch", { name: "Enable openai/gpt-4o", exact: true }),
@@ -85,7 +85,7 @@ test("settings shows environment-configured providers as managed externally", as
   await seedAgentDir(agentDir, {
     withOpenAiAuth: false,
     withDefaultModel: false,
-    enabledModels: ["openai/gpt-5"],
+    enabledModels: ["openai/gpt-5.4"],
   });
 
   const harness = await launchDesktop(userDataDir, {
@@ -123,7 +123,7 @@ test("settings keeps models.json provider overrides in the external-config state
   await seedAgentDir(agentDir, {
     withOpenAiAuth: false,
     withDefaultModel: false,
-    enabledModels: ["openai/gpt-5"],
+    enabledModels: ["openai/gpt-5.4"],
   });
   await writeFile(
     join(agentDir, "models.json"),
@@ -185,7 +185,7 @@ test("opening the first workspace from the empty state hydrates provider and mod
   const agentDir = join(userDataDir, "agent");
   const workspacePath = await makeWorkspace("provider-settings-first-workspace");
   await seedAgentDir(agentDir, {
-    enabledModels: ["openai/gpt-5", "openai/gpt-4o"],
+    enabledModels: ["openai/gpt-5.4", "openai/gpt-4o"],
   });
 
   const harness = await launchDesktop(userDataDir, {
@@ -231,7 +231,7 @@ test("opening the first workspace from the empty state hydrates provider and mod
       has: window.locator(".settings-section__title", { hasText: "Enabled models" }),
     });
     await expect(
-      enabledModels.getByRole("switch", { name: "Enable openai/gpt-5", exact: true }),
+      enabledModels.getByRole("switch", { name: "Enable openai/gpt-5.4", exact: true }),
     ).toBeChecked();
     await expect(
       enabledModels.getByRole("switch", { name: "Enable openai/gpt-4o", exact: true }),

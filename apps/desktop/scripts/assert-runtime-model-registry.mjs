@@ -79,6 +79,8 @@ for (const check of modelChecks) {
   }
 }
 
+await runtime.dispose();
+
 console.log(
   modelChecks
     .map((check) => `Verified bundled Pi runtime exposes ${check.provider}/${check.id}.`)

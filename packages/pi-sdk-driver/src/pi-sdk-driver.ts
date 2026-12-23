@@ -176,7 +176,7 @@ export class PiSdkDriver implements SessionDriver {
 
   async removeWorkspace(workspaceId: WorkspaceId): Promise<void> {
     await this.supervisor.removeWorkspace(workspaceId);
-    this.runtimeSupervisor.removeWorkspace(workspaceId);
+    await this.runtimeSupervisor.removeWorkspace(workspaceId);
   }
 
   getTranscript(sessionRef: SessionRef) {

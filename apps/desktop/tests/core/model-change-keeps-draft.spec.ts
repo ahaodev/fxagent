@@ -37,7 +37,7 @@ test("changing model or thinking from the composer footer keeps the typed prompt
     // Wait until the draft is saved, so the picker's state update is not masked by a pending edit.
     await expect.poll(async () => (await getDesktopState(window)).composerDraft).toBe(prompt);
 
-    await footer.getByRole("button", { name: "openai:gpt-5" }).click();
+    await footer.getByRole("button", { name: "openai:gpt-5.4" }).click();
     await footer.getByRole("button", { name: "GPT-4o" }).click();
     await expect(footer.getByRole("button", { name: "openai:gpt-4o" })).toBeVisible();
     await expect(window.getByTestId("transcript")).toContainText("Model set to openai:gpt-4o");
@@ -59,11 +59,14 @@ test("changing model or thinking from the composer footer keeps the typed prompt
     await composer.fill("/model");
     await expect.poll(async () => (await getDesktopState(window)).composerDraft).toBe("/model");
     const optionsMenu = window.getByTestId("slash-options-menu");
-    await optionsMenu.getByRole("button", { name: /GPT-5/ }).first().click();
-    await expect(window.getByTestId("transcript")).toContainText("Model set to openai:gpt-5");
+    await optionsMenu
+      .getByRole("button", { name: /GPT-5.4/ })
+      .first()
+      .click();
+    await expect(window.getByTestId("transcript")).toContainText("Model set to openai:gpt-5.4");
     // The cleared draft is saved before the model changes, not after the typing debounce.
     expect((await getDesktopState(window)).composerDraft).toBe("");
-    await expect(footer.getByRole("button", { name: "openai:gpt-5" })).toBeVisible();
+    await expect(footer.getByRole("button", { name: "openai:gpt-5.4" })).toBeVisible();
     await expect(composer).toHaveValue("");
     await expect.poll(async () => (await getDesktopState(window)).composerDraft).toBe("");
     await expect(composer).toHaveValue("");
